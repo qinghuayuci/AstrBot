@@ -56,3 +56,17 @@ async def test_recursive_chunker_overlap_stays_within_chunk_size():
 
     assert len(chunks) > 1
     assert all(len(c) <= 50 for c in chunks)
+
+
+@pytest.mark.asyncio
+async def test_recursive_chunker_respects_size_with_custom_separators():
+    # URL cleaning prefers paragraph, line and word separators, but unbroken
+    # Chinese text still needs splitting when it exceeds the requested size.
+    text = "甲乙丙丁戊己庚辛壬癸甲子乙丑丙寅丁卯"
+    chunks = await RecursiveCharacterChunker(
+        chunk_size=8,
+        chunk_overlap=2,
+        separators=["\n\n", "\n", " "],
+    ).chunk(text)
+
+    assert chunks == [text[:8], text[6:14], text[12:]]

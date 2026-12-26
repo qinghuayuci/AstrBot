@@ -139,7 +139,9 @@ class RecursiveCharacterChunker(BaseChunker):
 
                 return final_chunks
 
-        return [text]
+        # Custom separators can be absent from an oversized fragment. Enforce
+        # the chunk size with the same character fallback used by the defaults.
+        return self._split_by_character(text, chunk_size, overlap)
 
     def _split_by_character(
         self,
